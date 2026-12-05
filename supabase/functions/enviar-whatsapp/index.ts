@@ -38,6 +38,10 @@ const TEMPLATES = {
     body: 'Hola {{1}}, tu médico ya te está esperando en la videollamada. Ingresa aquí: {{2}} — y presiona el botón verde "Join" para conectarte.',
     paramsCount: 2,
   },
+  nueva_cita_medico: {
+    body: 'Hola Dr./Dra. {{1}}, tienes una nueva cita confirmada con {{2}} para el {{3}}. Ingresa a clinicavidasalud.com para atenderle.',
+    paramsCount: 3,
+  },
 }
 
 function json(body, status = 200) {

@@ -711,16 +711,34 @@ export default function Payment() {
     setConfirmed(true)
 
     if (appointment && doctor) {
+      const { fecha, hora } = formatScheduledAt(appointment.scheduled_at)
+
+      // Notificar al paciente
       const { data: pat } = await supabase
         .from('profiles')
-        .select('phone')
+        .select('phone, full_name')
         .eq('id', appointment.patient_id)
         .maybeSingle()
-      const { fecha, hora } = formatScheduledAt(appointment.scheduled_at)
       enviarWhatsapp({
         to: pat?.phone,
         template_name: 'confirmacion_cita',
         parameters: [`${doctor.nombres} ${doctor.apellidos}`.trim(), `${fecha} ${hora}`],
+      })
+
+      // Notificar al médico — obtener phone desde profiles vía profile_id
+      const { data: docProfile } = await supabase
+        .from('profiles')
+        .select('phone')
+        .eq('id', doctor.profile_id)
+        .maybeSingle()
+      enviarWhatsapp({
+        to: docProfile?.phone,
+        template_name: 'nueva_cita_medico',
+        parameters: [
+          doctor.nombres,
+          pat?.full_name || 'un paciente',
+          `${fecha} ${hora}`,
+        ],
       })
     }
   }, [appointment, doctor])

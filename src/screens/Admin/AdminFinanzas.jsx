@@ -83,8 +83,9 @@ function IncomeTooltip({ active, payload }) {
 export default function AdminFinanzas() {
   const navigate = useNavigate()
 
-  const [appts,     setAppts]     = useState([])   // last 30 days done
-  const [farmacias, setFarmacias] = useState([])   // lookup
+  const [appts,       setAppts]       = useState([])   // last 30 days done
+  const [incidencias, setIncidencias] = useState([])   // cancelled con pago
+  const [farmacias,   setFarmacias]   = useState([])   // lookup
   const [loading,   setLoading]   = useState(true)
   const [exporting, setExporting] = useState(false)
   const [{ startOfMonth, endOfMonth, last30Start, monthLabel, today }, setRange] =
@@ -94,11 +95,17 @@ export default function AdminFinanzas() {
     setLoading(true)
     const safe = q => Promise.resolve(q).catch(err => ({ data: null, error: err }))
 
-    const [apptsRes, farmRes] = await Promise.all([
+    const [apptsRes, incidenciasRes, farmRes] = await Promise.all([
       safe(supabase
         .from('appointments')
         .select('id, precio_total, scheduled_at, farmacia_referente_id, doctor:doctors!doctor_id(id, nombres, apellidos, especialidad, precio, foto_url)')
         .eq('status', 'done')
+        .gte('scheduled_at', last30Start)),
+      safe(supabase
+        .from('appointments')
+        .select('id, precio_total, scheduled_at, culqi_charge_id, patient:profiles!patient_id(full_name), doctor:doctors!doctor_id(nombres, apellidos, especialidad)')
+        .eq('status', 'cancelled')
+        .not('culqi_charge_id', 'is', null)
         .gte('scheduled_at', last30Start)),
       safe(supabase
         .from('farmacias')
@@ -106,10 +113,12 @@ export default function AdminFinanzas() {
         .eq('aprobado', true)),
     ])
 
-    if (apptsRes.error) console.warn('[AdminFinanzas] appts:', apptsRes.error.message)
-    if (farmRes.error)  console.warn('[AdminFinanzas] farmacias:', farmRes.error.message)
+    if (apptsRes.error)      console.warn('[AdminFinanzas] appts:', apptsRes.error.message)
+    if (incidenciasRes.error) console.warn('[AdminFinanzas] incidencias:', incidenciasRes.error.message)
+    if (farmRes.error)       console.warn('[AdminFinanzas] farmacias:', farmRes.error.message)
 
     setAppts(apptsRes.data ?? [])
+    setIncidencias(incidenciasRes.data ?? [])
     setFarmacias(farmRes.data ?? [])
     setLoading(false)
   }, [last30Start])
@@ -692,6 +701,99 @@ export default function AdminFinanzas() {
                   <td style={{ padding: '11px 14px', fontSize: 14, fontWeight: 900, color: C.blueText, textAlign: 'right', borderTop: `2px solid #BFDBFE` }}>
                     {fmtSoles(medicosData.reduce((s, m) => s + m.comision, 0))}
                   </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* ── Pagos con incidencia (cancelled + pagado) ── */}
+        <div style={{
+          background: C.white, borderRadius: 16, border: `1.5px solid #FCA5A5`,
+          padding: 20, marginTop: 24, boxShadow: '0 1px 4px rgba(0,0,0,0.06)', overflow: 'hidden',
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div>
+              <h2 style={{ fontSize: 15, fontWeight: 800, color: '#991B1B', margin: 0 }}>
+                ⚠️ Pagos con incidencia — últimos 30 días
+              </h2>
+              <p style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
+                Citas canceladas que sí tuvieron pago. Requieren reembolso o reagendamiento.
+              </p>
+            </div>
+            {!loading && (
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#991B1B', background: '#FEF2F2', padding: '3px 10px', borderRadius: 20, whiteSpace: 'nowrap' }}>
+                {incidencias.length} incidencia{incidencias.length !== 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
+          <table>
+            <thead>
+              <tr>
+                {['Paciente', 'Médico', 'Especialidad', 'Fecha cita', 'Monto pagado', 'Charge ID'].map((label, i) => (
+                  <th key={label} style={{
+                    padding: '10px 14px', textAlign: i >= 4 ? 'right' : 'left',
+                    fontSize: 11, fontWeight: 700, color: '#6B7280',
+                    background: '#FEF2F2', borderBottom: '1.5px solid #FCA5A5', whiteSpace: 'nowrap',
+                  }}>{label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                [1,2].map(i => (
+                  <tr key={i}>
+                    {[1,2,3,4,5,6].map(j => (
+                      <td key={j} style={{ padding: '12px 14px', borderBottom: `1px solid #FEE2E2` }}>
+                        {skeletonBar('70%', 12)}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : incidencias.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '32px 16px', textAlign: 'center', color: '#6B7280', fontSize: 13 }}>
+                    ✅ Sin incidencias en los últimos 30 días
+                  </td>
+                </tr>
+              ) : incidencias.map(inc => {
+                const paciente  = inc.patient?.full_name ?? '—'
+                const medico    = [inc.doctor?.nombres, inc.doctor?.apellidos].filter(Boolean).join(' ') || '—'
+                const fecha     = new Date(inc.scheduled_at).toLocaleString('es-PE', {
+                  timeZone: 'America/Lima', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+                })
+                return (
+                  <tr key={inc.id}>
+                    <td style={{ padding: '11px 14px', fontSize: 13, fontWeight: 700, color: '#111827', borderBottom: '1px solid #FEE2E2' }}>
+                      {paciente}
+                    </td>
+                    <td style={{ padding: '11px 14px', fontSize: 13, color: '#374151', borderBottom: '1px solid #FEE2E2' }}>
+                      {medico}
+                    </td>
+                    <td style={{ padding: '11px 14px', fontSize: 13, color: '#6B7280', borderBottom: '1px solid #FEE2E2' }}>
+                      {inc.doctor?.especialidad ?? '—'}
+                    </td>
+                    <td style={{ padding: '11px 14px', fontSize: 13, color: '#374151', borderBottom: '1px solid #FEE2E2' }}>
+                      {fecha}
+                    </td>
+                    <td style={{ padding: '11px 14px', fontSize: 14, fontWeight: 900, color: '#991B1B', borderBottom: '1px solid #FEE2E2', textAlign: 'right' }}>
+                      {fmtSoles(inc.precio_total)}
+                    </td>
+                    <td style={{ padding: '11px 14px', fontSize: 11, color: '#9CA3AF', borderBottom: '1px solid #FEE2E2', textAlign: 'right', fontFamily: 'monospace' }}>
+                      {inc.culqi_charge_id}
+                    </td>
+                  </tr>
+                )
+              })}
+              {!loading && incidencias.length > 0 && (
+                <tr style={{ background: '#FEF2F2' }}>
+                  <td colSpan={4} style={{ padding: '11px 14px', fontSize: 13, fontWeight: 800, color: '#991B1B', borderTop: '2px solid #FCA5A5' }}>
+                    TOTAL A REEMBOLSAR
+                  </td>
+                  <td style={{ padding: '11px 14px', fontSize: 14, fontWeight: 900, color: '#991B1B', textAlign: 'right', borderTop: '2px solid #FCA5A5' }}>
+                    {fmtSoles(incidencias.reduce((s, i) => s + Number(i.precio_total ?? 0), 0))}
+                  </td>
+                  <td style={{ borderTop: '2px solid #FCA5A5' }} />
                 </tr>
               )}
             </tbody>

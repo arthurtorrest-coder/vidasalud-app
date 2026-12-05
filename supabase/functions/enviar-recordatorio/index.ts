@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
         id,
         scheduled_at,
         patient:profiles!appointments_patient_id_fkey(full_name, phone, push_token),
-        doctor:doctors(nombres, apellidos)
+        doctor:doctors(nombres, apellidos, profile_id)
       `)
       .eq('status', 'paid')
       .gte('scheduled_at', now.toISOString())
@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
       id: string
       scheduled_at: string
       patient: { full_name?: string; phone?: string; push_token?: string } | null
-      doctor: { nombres?: string; apellidos?: string } | null
+      doctor: { nombres?: string; apellidos?: string; profile_id?: string } | null
     }
 
     const results = await Promise.allSettled(
@@ -124,6 +124,24 @@ Deno.serve(async (req) => {
           if (ok) { sentWhatsapp++; console.log('[enviar-recordatorio] whatsapp enviado — cita', appt.id) }
         } else {
           console.log('[enviar-recordatorio] cita', appt.id, '— paciente sin teléfono, whatsapp omitido')
+        }
+
+        // Recordatorio al médico — usa confirmacion_cita (aprobada) mientras
+        // nueva_cita_medico esté bloqueada por Meta.
+        // TODO: cambiar a plantilla dedicada cuando Meta levante la restricción.
+        if (doc?.profile_id) {
+          const { data: docProfile } = await supabase
+            .from('profiles')
+            .select('phone')
+            .eq('id', doc.profile_id)
+            .maybeSingle()
+          if (docProfile?.phone) {
+            const ok = await enviarWhatsapp(docProfile.phone, 'confirmacion_cita', [
+              patient?.full_name || 'un paciente',
+              new Date(appt.scheduled_at).toLocaleString('es-PE', { timeZone: 'America/Lima', dateStyle: 'short', timeStyle: 'short' }),
+            ])
+            if (ok) { sentWhatsapp++; console.log('[enviar-recordatorio] whatsapp médico enviado — cita', appt.id) }
+          }
         }
       }),
     )

@@ -725,7 +725,9 @@ export default function Payment() {
         parameters: [`${doctor.nombres} ${doctor.apellidos}`.trim(), `${fecha} ${hora}`],
       })
 
-      // Notificar al médico — obtener phone desde profiles vía profile_id
+      // Notificar al médico — usa confirmacion_cita (plantilla aprobada) mientras
+      // la plantilla nueva_cita_medico esté bloqueada por restricción de Meta.
+      // TODO: cambiar a nueva_cita_medico cuando Meta levante la restricción.
       const { data: docProfile } = await supabase
         .from('profiles')
         .select('phone')
@@ -733,9 +735,8 @@ export default function Payment() {
         .maybeSingle()
       enviarWhatsapp({
         to: docProfile?.phone,
-        template_name: 'nueva_cita_medico',
+        template_name: 'confirmacion_cita',
         parameters: [
-          doctor.nombres,
           pat?.full_name || 'un paciente',
           `${fecha} ${hora}`,
         ],

@@ -19,6 +19,8 @@ import AdminRoute      from './components/layout/AdminRoute'
 import FarmaciaRoute   from './components/layout/FarmaciaRoute'
 import CoordinadorRoute from './components/layout/CoordinadorRoute'
 import PanelMedico      from './screens/Doctor/PanelMedico'
+import MensajesEquipo   from './screens/Doctor/MensajesEquipo'
+import AdminMensajes    from './screens/Admin/AdminMensajes'
 import PanelCoordinador from './screens/Coordinador/PanelCoordinador'
 import PanelAdmin       from './screens/Admin/PanelAdmin'
 import AdminMedicos        from './screens/Admin/AdminMedicos'
@@ -153,6 +155,7 @@ export default function App() {
           {/* Solo médicos */}
           <Route element={<DoctorRoute />}>
             <Route path="/medico/panel"                    element={<PanelMedico />}     />
+            <Route path="/medico/mensajes"                 element={<MensajesEquipo />}  />
             <Route path="/historia-clinica/:patientId"     element={<HistoriaClinica />} />
           </Route>
 
@@ -172,6 +175,7 @@ export default function App() {
             <Route path="/admin/precios"                   element={<AdminPrecios />}        />
             <Route path="/admin/reportes"                  element={<AdminReportes />}       />
             <Route path="/admin/soporte"                   element={<AdminSoporte />}        />
+            <Route path="/admin/mensajes"                  element={<AdminMensajes />}       />
             <Route path="/admin/analytics"                 element={<AdminAnalytics />}      />
             <Route path="/admin/usuarios"                  element={<AdminUsuarios />}       />
           </Route>

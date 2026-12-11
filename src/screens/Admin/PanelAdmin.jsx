@@ -91,6 +91,7 @@ const NAV_ITEMS = [
   { icon: '💰', label: 'Precios',       path: '/admin/precios' },
   { icon: '📊', label: 'Reportes',      path: '/admin/reportes' },
   { icon: '🎧', label: 'Soporte',       path: '/admin/soporte', badgeKey: 'pendingSoporte' },
+  { icon: '💬', label: 'Mensajes',      path: '/admin/mensajes', badgeKey: 'unreadMensajes' },
   { icon: '📈', label: 'Analytics',     path: '/admin/analytics' },
   { icon: '👥', label: 'Usuarios',      path: '/admin/usuarios' },
 ]
@@ -150,7 +151,8 @@ export default function PanelAdmin() {
   const [thirtyDayAppts, setThirtyDayAppts] = useState([])
   const [sessionLogs,    setSessionLogs]    = useState([])
   const [pendingSoporte, setPendingSoporte] = useState(0)
-  const [loading,        setLoading]        = useState(true)
+  const [unreadMensajes, setUnreadMensajes] = useState(0)
+  const [loading,       setLoading]        = useState(true)
   const [lastRefresh,    setLastRefresh]    = useState(null)
   const [sendingReminders, setSendingReminders] = useState(false)
 
@@ -289,6 +291,22 @@ export default function PanelAdmin() {
             if (!error) setPendingSoporte(count ?? 0)
           })
       })
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [])
+
+  // Badge de mensajes de médicos sin leer (tabla mensajes_equipo,
+  // migración 20261211_mensajes_equipo.sql).
+  useEffect(() => {
+    const contar = () => supabase
+      .from('mensajes_equipo')
+      .select('id', { count: 'exact', head: true })
+      .eq('de_admin', false).eq('leido', false)
+      .then(({ count, error }) => { if (!error) setUnreadMensajes(count ?? 0) })
+    contar()
+    const channel = supabase
+      .channel('panel-admin-mensajes-badge')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mensajes_equipo' }, contar)
       .subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [])
@@ -457,7 +475,8 @@ export default function PanelAdmin() {
               key={item.path}
               icon={item.icon}
               label={item.label}
-              badge={item.badgeKey === 'pendingSoporte' ? pendingSoporte : undefined}
+              badge={item.badgeKey === 'pendingSoporte' ? pendingSoporte
+                   : item.badgeKey === 'unreadMensajes' ? unreadMensajes : undefined}
               onClick={() => navigate(item.path)}
             />
           ))}

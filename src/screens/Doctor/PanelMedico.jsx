@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../stores/authStore'
 import VideoRoom from '../../components/VideoRoom'
 import RecetaForm from '../../components/RecetaForm'
+import TarjetaMensajesEquipo from './TarjetaMensajesEquipo'
 import { C } from '../../lib/tokens'
 import { PRECIO_ATENCION_INMEDIATA } from '../../lib/finanzas'
 import { enviarAyudaVideollamadaWhatsapp } from '../../lib/whatsapp'
@@ -2194,6 +2195,8 @@ export default function PanelMedico() {
 
           {/* ── Cuerpo scrollable ───────────────────────────── */}
           <div style={{ flex: 1, overflowY: 'auto', padding: '16px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+            <TarjetaMensajesEquipo />
 
             {/* ── Notificaciones push ─────────────────────────── */}
             {!pushActivo ? (

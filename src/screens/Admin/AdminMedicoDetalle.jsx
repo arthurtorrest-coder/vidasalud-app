@@ -87,7 +87,7 @@ export default function AdminMedicoDetalle() {
   useEffect(() => {
     supabase
       .from('doctors')
-      .select('id, nombres, apellidos, especialidad, cmp, precio, precio_consulta, rating, total_reviews, activo, foto_url')
+      .select('id, profile_id, nombres, apellidos, especialidad, cmp, precio, precio_consulta, rating, total_reviews, activo, foto_url')
       .eq('id', doctorId)
       .single()
       .then(({ data }) => {
@@ -313,6 +313,19 @@ export default function AdminMedicoDetalle() {
             </div>
           </div>
 
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end', flexShrink: 0 }}>
+          <button
+            onClick={() => navigate(`/admin/mensajes?medico=${doctor?.profile_id}`)}
+            disabled={!doctor?.profile_id}
+            style={{
+              fontSize: 12, fontWeight: 800, padding: '7px 16px', borderRadius: 20,
+              background: C.green600, color: C.white, border: 'none',
+              cursor: doctor?.profile_id ? 'pointer' : 'not-allowed',
+              opacity: doctor?.profile_id ? 1 : 0.5, fontFamily: 'inherit',
+            }}
+          >
+            💬 Enviar mensaje
+          </button>
           <button
             onClick={handleToggleActivo}
             style={{
@@ -325,6 +338,7 @@ export default function AdminMedicoDetalle() {
           >
             {doctor?.activo !== false ? '● Activo — clic para deshabilitar' : '○ Inactivo — clic para habilitar'}
           </button>
+          </div>
         </div>
 
         {/* ── Selector de período + KPIs ── */}

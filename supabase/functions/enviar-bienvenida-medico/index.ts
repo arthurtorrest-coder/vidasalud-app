@@ -42,6 +42,10 @@ function htmlBienvenida(nombreMedico: string): string {
     .finanzas td { padding:5px 8px; color:#374151; }
     .finanzas td:last-child { font-weight:700; text-align:right; color:#065F46; }
     .finanzas tr:not(:last-child) td { border-bottom:1px solid #D1FAE5; }
+    .manual { background:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:16px 18px; margin-bottom:24px; }
+    .manual h3 { font-size:13px; font-weight:800; color:#065F46; margin:0 0 8px; }
+    .manual p { font-size:13px; color:#374151; line-height:1.6; margin:0 0 12px; }
+    .manual a { background:#065F46; color:#ffffff; text-decoration:none; font-size:13px; font-weight:800; padding:10px 20px; border-radius:8px; display:inline-block; }
     .cta { text-align:center; margin:24px 0; }
     .cta a { background:linear-gradient(135deg,#047857,#059669); color:#ffffff; text-decoration:none; font-size:15px; font-weight:800; padding:14px 32px; border-radius:10px; display:inline-block; }
     .footer { background:#F9FAFB; padding:20px 32px; text-align:center; border-top:1px solid #E5E7EB; }
@@ -82,7 +86,7 @@ function htmlBienvenida(nombreMedico: string): string {
         <div class="step-num">3</div>
         <div class="step-content">
           <strong>🔔 Activa las notificaciones push</strong>
-          <span>Recibe alertas en tiempo real cuando un paciente confirme su pago o cuando haya un turno de guardia disponible. Actívalas desde tu celular para no perder ninguna oportunidad.</span>
+          <span>Recibe alertas en tiempo real cuando un paciente confirme su pago o cuando haya un turno de guardia disponible. Actívalas con el botón "Activar notificaciones" de tu panel, una vez en cada equipo donde atiendas (computadora y celular), para recibir también el aviso una hora antes de cada cita aunque la app esté cerrada.</span>
         </div>
       </div>
 
@@ -100,6 +104,12 @@ function htmlBienvenida(nombreMedico: string): string {
           <strong>💊 Emite recetas electrónicas</strong>
           <span>Al terminar cada consulta puedes emitir recetas electrónicas válidas bajo la Ley 30421. El paciente las recibe en su historial y puede presentarlas en cualquier farmacia.</span>
         </div>
+      </div>
+
+      <div class="manual">
+        <h3>📘 Lee tu Manual del Médico</h3>
+        <p>Es una guía ilustrada de 12 páginas: cómo preparar tu equipo, iniciar tus citas y turnos de guardia, qué hacer si falla el audio y cómo cerrar la consulta con la receta. Revísala antes de tu primera cita y compártela con quien te apoye en tu consultorio.</p>
+        <a href="https://clinicavidasalud.com/Manual-del-Medico-VIDASALUD.pdf">Descargar el manual (PDF) →</a>
       </div>
 
       <div class="divider"></div>
@@ -135,7 +145,7 @@ function htmlBienvenida(nombreMedico: string): string {
       </div>
 
       <p style="font-size:13px;color:#6B7280;text-align:center;line-height:1.6">
-        ¿Tienes dudas o problemas técnicos? Escríbenos por WhatsApp y nuestro equipo te ayudará.
+        ¿Tienes dudas o problemas técnicos? Escríbenos a <a href="mailto:soporte@clinicavidasalud.com" style="color:#059669">soporte@clinicavidasalud.com</a> o desde la tarjeta Mensajes de VIDASALUD de tu panel.
       </p>
     </div>
     <div class="footer">

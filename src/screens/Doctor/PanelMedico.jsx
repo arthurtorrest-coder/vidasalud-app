@@ -1480,22 +1480,29 @@ export default function PanelMedico() {
       }
       setRecetaAbiertaEnConsulta(false)
 
-      // Actualizar session_log con fin de sesión
-      if (sessionLogId) {
-        const finSesion = new Date()
-        const duracion  = sesionInicio
-          ? Math.round((finSesion.getTime() - sesionInicio.getTime()) / 60000)
-          : null
-        supabase
-          .from('session_logs')
-          .update({ fin_sesion: finSesion.toISOString(), duracion_minutos: duracion, estado: 'completada' })
-          .eq('id', sessionLogId)
-          .then(({ error }) => {
-            if (error) console.warn('[handleFinish] session_logs update failed:', error.message)
+      // Cerrar los session_logs abiertos de esta cita (no depende del estado en memoria:
+      // si el médico recargó la página, sessionLogId ya se perdió)
+      const finSesion = new Date()
+      supabase
+        .from('session_logs')
+        .select('id, inicio_sesion')
+        .eq('appointment_id', activeAppt.id)
+        .eq('estado', 'iniciada')
+        .then(({ data: abiertos, error: selErr }) => {
+          if (selErr) { console.warn('[handleFinish] session_logs select failed:', selErr.message); return }
+          ;(abiertos ?? []).forEach(l => {
+            const duracion = Math.max(0, Math.round((finSesion.getTime() - new Date(l.inicio_sesion).getTime()) / 60000))
+            supabase
+              .from('session_logs')
+              .update({ fin_sesion: finSesion.toISOString(), duracion_minutos: duracion, estado: 'completada' })
+              .eq('id', l.id)
+              .then(({ error }) => {
+                if (error) console.warn('[handleFinish] session_logs update failed:', error.message)
+              })
           })
-        setSessionLogId(null)
-        setSesionInicio(null)
-      }
+        })
+      setSessionLogId(null)
+      setSesionInicio(null)
     }
     setSaving(false)
   }

@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
         id,
         scheduled_at,
         patient:profiles!appointments_patient_id_fkey(full_name, phone, push_token),
-        doctor:doctors(nombres, apellidos, profile_id)
+        doctor:doctors(id, nombres, apellidos, profile_id)
       `)
       .eq('status', 'paid')
       .is('recordatorio_enviado_at', null)
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
       id: string
       scheduled_at: string
       patient: { full_name?: string; phone?: string; push_token?: string } | null
-      doctor: { nombres?: string; apellidos?: string; profile_id?: string } | null
+      doctor: { id?: string; nombres?: string; apellidos?: string; profile_id?: string } | null
     }
 
     const results = await Promise.allSettled(
@@ -149,6 +149,34 @@ Deno.serve(async (req) => {
             urgente:      false,
           })
           if (msgErr) console.warn('[enviar-recordatorio] mensaje interno falló:', msgErr.message)
+
+          // Push al médico en todos sus dispositivos (llega con la app cerrada)
+          if (doc.id) {
+            const { data: tokens } = await supabase
+              .from('doctor_push_tokens')
+              .select('id, push_token')
+              .eq('doctor_id', doc.id)
+            await Promise.allSettled((tokens ?? []).map(async (tok) => {
+              try {
+                await webpush.sendNotification(
+                  JSON.parse(tok.push_token),
+                  JSON.stringify({
+                    title:              '⏰ Cita en 1 hora',
+                    body:               `${patient?.full_name || 'Un paciente'} · ${hora}. Entra a tu panel y ponte Disponible.`,
+                    url:                '/medico/panel',
+                    tag:                `cita-medico-${appt.id}`,
+                    requireInteraction: true,
+                    actions:            [],
+                  }),
+                )
+                console.log('[enviar-recordatorio] push médico enviado — cita', appt.id)
+              } catch (err) {
+                const code = err?.statusCode
+                if (code === 404 || code === 410) await supabase.from('doctor_push_tokens').delete().eq('id', tok.id)
+                console.warn('[enviar-recordatorio] push médico falló — cita', appt.id, String(err))
+              }
+            }))
+          }
 
           const { data: docProfile } = await supabase
             .from('profiles')

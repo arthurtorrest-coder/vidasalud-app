@@ -28,7 +28,7 @@ self.addEventListener('push', (event) => {
         requireInteraction: data.requireInteraction ?? true,
         vibrate:            data.vibrate ?? [200, 100, 200, 100, 200],
         data:               { url },
-        actions: [
+        actions: data.actions ?? [
           { action: 'tomar',  title: '✅ Tomar turno' },
           { action: 'cerrar', title: 'Cerrar'          },
         ],

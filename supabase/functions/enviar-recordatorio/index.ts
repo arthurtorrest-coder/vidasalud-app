@@ -59,11 +59,12 @@ Deno.serve(async (req) => {
 
     webpush.setVapidDetails('mailto:soporte@vidasalud.pe', vapidPublic, vapidPrivate)
 
-    // Ventana de 1 hora: el cron corre cada hora, así que una ventana más
-    // ancha (p.ej. 2h) haría que la misma cita reciba el recordatorio dos veces.
-    const now  = new Date()
-    const in1h = new Date(now.getTime() + 1 * 60 * 60 * 1000)
-    console.log('[enviar-recordatorio] buscando citas entre', now.toISOString(), 'y', in1h.toISOString())
+    // Citas que empiezan en 45–65 min y aún sin recordatorio. El cron corre cada
+    // 5 min; recordatorio_enviado_at evita duplicados.
+    const now   = new Date()
+    const desde = new Date(now.getTime() + 45 * 60 * 1000)
+    const hasta = new Date(now.getTime() + 65 * 60 * 1000)
+    console.log('[enviar-recordatorio] buscando citas entre', desde.toISOString(), 'y', hasta.toISOString())
 
     const { data: appointments, error } = await supabase
       .from('appointments')
@@ -74,8 +75,9 @@ Deno.serve(async (req) => {
         doctor:doctors(nombres, apellidos, profile_id)
       `)
       .eq('status', 'paid')
-      .gte('scheduled_at', now.toISOString())
-      .lte('scheduled_at', in1h.toISOString())
+      .is('recordatorio_enviado_at', null)
+      .gte('scheduled_at', desde.toISOString())
+      .lte('scheduled_at', hasta.toISOString())
 
     if (error) {
       console.error('[enviar-recordatorio] error al consultar citas:', error.message)
@@ -99,19 +101,27 @@ Deno.serve(async (req) => {
         const doc       = appt.doctor as { nombres?: string; apellidos?: string } | null
         const docName   = [doc?.nombres, doc?.apellidos].filter(Boolean).join(' ') || 'tu médico'
 
+        await supabase.from('appointments')
+          .update({ recordatorio_enviado_at: new Date().toISOString() })
+          .eq('id', appt.id)
+
         if (patient?.push_token) {
-          const subscription = JSON.parse(patient.push_token)
-          await webpush.sendNotification(
-            subscription,
-            JSON.stringify({
-              title: '⏰ Recordatorio VIDASALUD',
-              body:  `Tu consulta con Dr. ${docName} es en 1 hora. ¡Prepárate!`,
-              url:   '/citas',
-              tag:   `reminder-${appt.id}`,
-            }),
-          )
-          console.log('[enviar-recordatorio] push enviado — cita', appt.id)
-          sent++
+          try {
+            const subscription = JSON.parse(patient.push_token)
+            await webpush.sendNotification(
+              subscription,
+              JSON.stringify({
+                title: '⏰ Recordatorio VIDASALUD',
+                body:  `Tu consulta con Dr. ${docName} es en 1 hora. ¡Prepárate!`,
+                url:   '/citas',
+                tag:   `reminder-${appt.id}`,
+              }),
+            )
+            console.log('[enviar-recordatorio] push enviado — cita', appt.id)
+            sent++
+          } catch (err) {
+            console.warn('[enviar-recordatorio] push falló — cita', appt.id, String(err))
+          }
         } else {
           console.log('[enviar-recordatorio] cita', appt.id, '— paciente sin push_token, omitido')
         }
@@ -130,6 +140,16 @@ Deno.serve(async (req) => {
         // nueva_cita_medico esté bloqueada por Meta.
         // TODO: cambiar a plantilla dedicada cuando Meta levante la restricción.
         if (doc?.profile_id) {
+          const hora = new Date(appt.scheduled_at).toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit' })
+          const { error: msgErr } = await supabase.from('mensajes_equipo').insert({
+            medico_id:    doc.profile_id,
+            remitente_id: doc.profile_id,
+            de_admin:     true,
+            contenido:    `Recordatorio: tienes una cita a las ${hora} con ${patient?.full_name || 'un paciente'}. Conéctate unos minutos antes.`,
+            urgente:      false,
+          })
+          if (msgErr) console.warn('[enviar-recordatorio] mensaje interno falló:', msgErr.message)
+
           const { data: docProfile } = await supabase
             .from('profiles')
             .select('phone')

@@ -78,7 +78,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         importScripts: ['/sw-push.js'],
         // Los PDF públicos (manual del médico) deben abrir el archivo, no el index.html de la SPA
-        navigateFallbackDenylist: [/\.pdf$/],
+        navigateFallbackDenylist: [/\.pdf$/, /\.mp4$/],
         // Default es 2 MiB — el bundle principal ya lo supera (2.13 MB al
         // agregar AdminReportes.jsx). Se sube el límite en vez de excluirlo
         // del precache, para que la PWA siga funcionando offline con la

@@ -20,6 +20,7 @@ import FarmaciaRoute   from './components/layout/FarmaciaRoute'
 import CoordinadorRoute from './components/layout/CoordinadorRoute'
 import PanelMedico      from './screens/Doctor/PanelMedico'
 import MensajesEquipo   from './screens/Doctor/MensajesEquipo'
+import TutorialMedico   from './screens/Doctor/TutorialMedico'
 import AdminMensajes    from './screens/Admin/AdminMensajes'
 import PanelCoordinador from './screens/Coordinador/PanelCoordinador'
 import PanelAdmin       from './screens/Admin/PanelAdmin'
@@ -156,6 +157,7 @@ export default function App() {
           <Route element={<DoctorRoute />}>
             <Route path="/medico/panel"                    element={<PanelMedico />}     />
             <Route path="/medico/mensajes"                 element={<MensajesEquipo />}  />
+            <Route path="/medico/tutorial"                 element={<TutorialMedico />}  />
             <Route path="/historia-clinica/:patientId"     element={<HistoriaClinica />} />
           </Route>
 

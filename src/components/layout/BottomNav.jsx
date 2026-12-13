@@ -66,6 +66,10 @@ const NAV_ITEMS = [
   { to: '/perfil',         icon: ICONS.user,     label: 'Perfil',         roots: ['/perfil']                                  },
 ]
 
+const TUTORIAL_ITEM = {
+  to: '/medico/tutorial', icon: '🎬', label: 'Tutorial', roots: ['/medico/tutorial'],
+}
+
 function isActive(roots, pathname) {
   return roots.some(r => pathname === r || pathname.startsWith(r + '/'))
 }
@@ -253,7 +257,7 @@ export function TopBar() {
 
         {/* Items de navegación */}
         <div style={{ flex: 1, padding: '10px 8px', overflowY: 'auto' }}>
-          {NAV_ITEMS.map(item => (
+          {[...NAV_ITEMS, ...(profile?.role === 'doctor' ? [TUTORIAL_ITEM] : [])].map(item => (
             <DrawerItem
               key={item.to}
               {...item}

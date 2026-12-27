@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
 
 const C = {
   green900: '#064E3B', green800: '#065F46', green700: '#047857',
@@ -90,36 +92,14 @@ const PASOS = [
   },
 ]
 
-const TESTIMONIOS = [
-  {
-    texto: 'Mi hijo tenía fiebre a las 11 pm y en 8 minutos ya estaba hablando con una pediatra. Increíble servicio.',
-    nombre: 'Mariela C.',
-    ciudad: 'Huaraz, Ancash',
-    estrellas: 5,
-  },
-  {
-    texto: 'Vivo en una zona rural y antes tardaba horas en llegar al hospital. Ahora consulto desde casa en minutos.',
-    nombre: 'Jorge P.',
-    ciudad: 'Chiquián, Ancash',
-    estrellas: 5,
-  },
-  {
-    texto: 'La receta electrónica fue aceptada sin problema en la farmacia. Todo muy profesional y rápido.',
-    nombre: 'Lucía M.',
-    ciudad: 'Lima',
-    estrellas: 5,
-  },
+const GARANTIAS = [
+  { icono: '🩺', titulo: 'Médicos colegiados',    texto: 'Con número de colegiatura (CMP) verificable' },
+  { icono: '🔒', titulo: 'Pago seguro',           texto: 'Procesado por Culqi' },
+  { icono: '📄', titulo: 'Receta electrónica',    texto: 'En tu celular, al terminar la consulta' },
+  { icono: '💚', titulo: 'Garantía de devolución', texto: 'Si no te atendemos, te devolvemos tu pago' },
 ]
 
 // ─── Sub-componentes ──────────────────────────────────────────
-
-function Stars({ n }) {
-  return (
-    <span style={{ color: C.amber, letterSpacing: 1, fontSize: 14 }}>
-      {'★'.repeat(n)}{'☆'.repeat(5 - n)}
-    </span>
-  )
-}
 
 function SectionTitle({ eyebrow, title, subtitle, light }) {
   return (
@@ -150,6 +130,66 @@ function SectionTitle({ eyebrow, title, subtitle, light }) {
           {subtitle}
         </p>
       )}
+    </div>
+  )
+}
+
+function MedicosConfianza({ onVer }) {
+  const [medicos, setMedicos] = useState([])
+
+  useEffect(() => {
+    let vivo = true
+    supabase
+      .from('doctors')
+      .select('id, nombres, apellidos, cmp, especialidad, foto_url, aprobado')
+      .eq('aprobado', true)
+      .not('foto_url', 'is', null)
+      .limit(12)
+      .then(({ data }) => { if (vivo) setMedicos(data ?? []) })
+      .catch(() => {})
+    return () => { vivo = false }
+  }, [])
+
+  if (medicos.length === 0) return null
+
+  return (
+    <div style={{ maxWidth: 480, margin: '28px auto 0' }}>
+      <div style={{ fontSize: 15, fontWeight: 800, color: C.gray900, textAlign: 'center', marginBottom: 14 }}>
+        Conoce a quienes te atienden
+      </div>
+      <div style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '4px 4px 10px' }}>
+        {medicos.map(m => (
+          <button
+            key={m.id}
+            onClick={onVer}
+            style={{
+              flex: '0 0 148px', background: C.white, border: `1.5px solid ${C.green100}`,
+              borderRadius: 16, padding: '16px 10px', textAlign: 'center',
+              cursor: 'pointer', fontFamily: 'inherit',
+            }}
+          >
+            <img
+              src={m.foto_url}
+              alt={m.nombres}
+              style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', border: `3px solid ${C.green100}` }}
+            />
+            <div style={{ fontSize: 13, fontWeight: 800, color: C.gray900, marginTop: 10, lineHeight: 1.25 }}>
+              {`${m.nombres ?? ''} ${m.apellidos ?? ''}`.trim()}
+            </div>
+            {m.especialidad && (
+              <div style={{ fontSize: 11, color: C.gray500, marginTop: 3 }}>{m.especialidad}</div>
+            )}
+            {m.cmp && (
+              <div style={{
+                display: 'inline-block', marginTop: 8, fontSize: 10, fontWeight: 700,
+                color: C.green800, background: C.green50, borderRadius: 10, padding: '3px 8px',
+              }}>
+                CMP {m.cmp}
+              </div>
+            )}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -302,9 +342,9 @@ export default function Landing() {
             display: 'flex', gap: 10, marginTop: 32,
           }}>
             {[
-              { n: '500+',    l: 'Médicos activos'  },
-              { n: '< 5 min', l: 'Tiempo de espera' },
-              { n: '24/7',    l: 'Disponibilidad'   },
+              { n: '✓ CMP',     l: 'Médicos colegiados'   },
+              { n: '✓ Seguro',  l: 'Pago con Culqi'       },
+              { n: '✓ Digital', l: 'Receta electrónica'   },
             ].map(s => (
               <div key={s.l} style={{
                 flex: 1, background: 'rgba(255,255,255,0.12)',
@@ -566,46 +606,39 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ══════════ TESTIMONIOS ══════════ */}
+      {/* ══════════ CONFIANZA ══════════ */}
       <section style={{ padding: '52px 20px 48px', background: C.white }}>
         <SectionTitle
-          eyebrow="TESTIMONIOS"
-          title="Lo que dicen nuestros pacientes"
-          subtitle="Miles de peruanos ya cuidan su salud con VIDASALUD."
+          eyebrow="TU CONFIANZA IMPORTA"
+          title="Atención médica real, respaldada y segura"
+          subtitle="Médicos colegiados atendiendo a pacientes de todo el Perú."
         />
         <div style={{
-          display: 'flex', flexDirection: 'column', gap: 14,
+          display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12,
           maxWidth: 480, margin: '0 auto',
         }}>
-          {TESTIMONIOS.map((t, i) => (
-            <div key={i} style={{
-              background: C.green50,
-              border: `1.5px solid ${C.green100}`,
-              borderRadius: 16, padding: '18px 18px',
+          {GARANTIAS.map(g => (
+            <div key={g.titulo} style={{
+              background: C.green50, border: `1.5px solid ${C.green100}`,
+              borderRadius: 16, padding: '16px 14px',
             }}>
-              <Stars n={t.estrellas} />
-              <p style={{
-                fontSize: 13, color: C.gray700, lineHeight: 1.6,
-                margin: '10px 0 12px', fontStyle: 'italic',
-              }}>
-                "{t.texto}"
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: '50%',
-                  background: `linear-gradient(135deg, ${C.green600}, ${C.green800})`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: C.white, fontSize: 13, fontWeight: 800,
-                }}>
-                  {t.nombre[0]}
-                </div>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: C.gray900 }}>{t.nombre}</div>
-                  <div style={{ fontSize: 11, color: C.gray500 }}>{t.ciudad}</div>
-                </div>
-              </div>
+              <div style={{ fontSize: 24, marginBottom: 8 }}>{g.icono}</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: C.gray900, marginBottom: 4 }}>{g.titulo}</div>
+              <div style={{ fontSize: 12, color: C.gray600, lineHeight: 1.45 }}>{g.texto}</div>
             </div>
           ))}
+        </div>
+
+        <MedicosConfianza onVer={() => navigate('/registro')} />
+
+        <div style={{
+          maxWidth: 480, margin: '24px auto 0', textAlign: 'center',
+          fontSize: 13, color: C.gray600, lineHeight: 1.6,
+        }}>
+          ¿Dudas antes de empezar? Escríbenos a{' '}
+          <a href="mailto:soporte@clinicavidasalud.com" style={{ color: C.green700, fontWeight: 700 }}>
+            soporte@clinicavidasalud.com
+          </a>
         </div>
       </section>
 

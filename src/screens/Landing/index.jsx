@@ -14,31 +14,6 @@ const C = {
 
 // ─── Datos ────────────────────────────────────────────────────
 
-const BENEFICIOS = [
-  {
-    icon: '👨‍⚕️',
-    title: 'Médicos certificados',
-    desc: 'Todos con CMP o CPsP vigente, verificados por el Colegio Médico del Perú.',
-  },
-  {
-    icon: '⚡',
-    title: 'Atención inmediata',
-    desc: 'Tiempo de espera promedio menor a 5 minutos. Sin colas, sin traslados.',
-  },
-  {
-    icon: '📄',
-    title: 'Receta electrónica válida',
-    desc: 'Con validez legal en farmacias de todo el Perú bajo la Ley 30421.',
-  },
-  {
-    icon: '💚',
-    title: 'Paga con Yape o Plin',
-    desc: 'Pagos seguros con Yape, Plin o tarjeta de débito/crédito en soles.',
-  },
-]
-
-// Las 8 especialidades oficiales de VIDASALUD — mismos nombres y precios
-// que la tabla Supabase `especialidades_precios`.
 const ESPECIALIDADES = [
   { icon: '🩺', label: 'Medicina General',      price: 30 },
   { icon: '👶', label: 'Pediatría',             price: 45 },
@@ -359,35 +334,198 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ══════════ BENEFICIOS ══════════ */}
+      {/* ══════════ CONFIANZA ══════════ */}
       <section style={{ padding: '52px 20px 48px', background: C.white }}>
         <SectionTitle
-          eyebrow="¿POR QUÉ VIDASALUD?"
-          title="La salud que mereces, al alcance de tu mano"
-          subtitle="Consultas médicas reales, con doctores reales, desde donde estés en el Perú."
+          eyebrow="TU CONFIANZA IMPORTA"
+          title="Atención médica real, respaldada y segura"
+          subtitle="Médicos colegiados atendiendo a pacientes de todo el Perú."
         />
         <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 14, maxWidth: 480, margin: '0 auto',
+          display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12,
+          maxWidth: 480, margin: '0 auto',
         }}>
-          {BENEFICIOS.map((b, i) => (
-            <div key={i} style={{
-              background: C.green50,
-              border: `1.5px solid ${C.green100}`,
-              borderRadius: 16, padding: '18px 16px',
-              display: 'flex', flexDirection: 'column', gap: 8,
+          {GARANTIAS.map(g => (
+            <div key={g.titulo} style={{
+              background: C.green50, border: `1.5px solid ${C.green100}`,
+              borderRadius: 16, padding: '16px 14px',
             }}>
-              <span style={{ fontSize: 28, animation: 'ld-float 3s ease infinite', animationDelay: `${i * 0.4}s` }}>
-                {b.icon}
-              </span>
-              <div style={{ fontSize: 13, fontWeight: 800, color: C.green800, lineHeight: 1.3 }}>
-                {b.title}
+              <div style={{ fontSize: 24, marginBottom: 8 }}>{g.icono}</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: C.gray900, marginBottom: 4 }}>{g.titulo}</div>
+              <div style={{ fontSize: 12, color: C.gray600, lineHeight: 1.45 }}>{g.texto}</div>
+            </div>
+          ))}
+        </div>
+
+        <MedicosConfianza onVer={() => navigate('/registro')} />
+
+        <div style={{
+          maxWidth: 480, margin: '24px auto 0', textAlign: 'center',
+          fontSize: 13, color: C.gray600, lineHeight: 1.6,
+        }}>
+          ¿Dudas antes de empezar? Escríbenos a{' '}
+          <a href="mailto:soporte@clinicavidasalud.com" style={{ color: C.green700, fontWeight: 700 }}>
+            soporte@clinicavidasalud.com
+          </a>
+        </div>
+      </section>
+
+      {/* ══════════ CÓMO FUNCIONA ══════════ */}
+      <section style={{
+        padding: '52px 20px 56px',
+        background: `linear-gradient(160deg, ${C.green900}, ${C.green700})`,
+      }}>
+        <SectionTitle
+          eyebrow="CÓMO FUNCIONA"
+          title="Consulta médica en 3 pasos"
+          subtitle="Sin esperas, sin desplazamientos. Tu salud en minutos."
+          light
+        />
+        <div style={{
+          display: 'flex', flexDirection: 'column', gap: 16,
+          maxWidth: 480, margin: '0 auto',
+        }}>
+          {PASOS.map((p, i) => (
+            <div key={i} style={{
+              display: 'flex', gap: 16, alignItems: 'flex-start',
+              background: 'rgba(255,255,255,0.08)',
+              border: '1px solid rgba(255,255,255,0.15)',
+              borderRadius: 16, padding: '18px 18px',
+            }}>
+              <div style={{
+                width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+                background: C.green500,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 20,
+              }}>
+                {p.icon}
               </div>
-              <div style={{ fontSize: 12, color: C.gray600, lineHeight: 1.5 }}>
-                {b.desc}
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontSize: 10, fontWeight: 700, color: C.green300 ?? C.green200,
+                  letterSpacing: 0.8, marginBottom: 4,
+                }}>
+                  PASO {p.num}
+                </div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: C.white, marginBottom: 4 }}>
+                  {p.title}
+                </div>
+                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
+                  {p.desc}
+                </div>
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ══════════ ¿ERES MÉDICO? ══════════ */}
+      <section style={{ padding: '52px 20px 48px', background: C.gray50 }}>
+        <div style={{
+          background: `linear-gradient(160deg, ${C.green900}, ${C.green700})`,
+          borderRadius: 24, padding: '36px 24px 32px',
+          maxWidth: 480, margin: '0 auto',
+          position: 'relative', overflow: 'hidden',
+        }}>
+          {/* Círculos decorativos */}
+          <div style={{
+            position: 'absolute', top: -50, right: -50,
+            width: 160, height: 160, borderRadius: '50%',
+            background: 'rgba(52,211,153,0.1)', pointerEvents: 'none',
+          }} />
+          <div style={{
+            position: 'absolute', bottom: -30, left: -30,
+            width: 100, height: 100, borderRadius: '50%',
+            background: 'rgba(52,211,153,0.07)', pointerEvents: 'none',
+          }} />
+
+          {/* Eyebrow */}
+          <div style={{
+            display: 'inline-block',
+            fontSize: 11, fontWeight: 700, letterSpacing: 1.2,
+            color: C.green200, background: 'rgba(52,211,153,0.15)',
+            border: '1px solid rgba(167,243,208,0.3)',
+            padding: '4px 12px', borderRadius: 20, marginBottom: 16,
+          }}>
+            PARA MÉDICOS
+          </div>
+
+          <h2 style={{
+            fontSize: 26, fontWeight: 900, color: C.white,
+            lineHeight: 1.2, marginBottom: 10, letterSpacing: -0.3,
+          }}>
+            Únete a nuestra<br />red de médicos
+          </h2>
+          <p style={{
+            fontSize: 13, color: 'rgba(255,255,255,0.7)',
+            lineHeight: 1.6, marginBottom: 26,
+          }}>
+            Amplía tu práctica con telemedicina. Atiende pacientes en todo el Perú desde donde estés.
+          </p>
+
+          {/* 3 beneficios */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
+            {[
+              {
+                icon: '🕒',
+                title: 'Horario flexible',
+                desc: 'Define cuándo y cuánto atender. Compatible con consultas presenciales.',
+              },
+              {
+                icon: '💰',
+                title: 'Pagos seguros',
+                desc: 'Honorarios directos en soles. Los pacientes pagan antes de la cita.',
+              },
+              {
+                icon: '✅',
+                title: 'Pacientes verificados',
+                desc: 'Cada paciente registra su DNI y confirma su identidad antes de consultar.',
+              },
+            ].map(b => (
+              <div key={b.title} style={{
+                display: 'flex', gap: 14, alignItems: 'flex-start',
+                background: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.12)',
+                borderRadius: 14, padding: '14px 16px',
+              }}>
+                <span style={{ fontSize: 22, flexShrink: 0 }}>{b.icon}</span>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: C.white, marginBottom: 3 }}>
+                    {b.title}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
+                    {b.desc}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Botón */}
+          <button
+            onClick={() => navigate('/registro-medico')}
+            style={{
+              width: '100%', padding: '15px 24px',
+              background: C.white, border: 'none',
+              color: C.green800, borderRadius: 14,
+              fontSize: 15, fontWeight: 800,
+              cursor: 'pointer', fontFamily: 'inherit',
+              boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              transition: 'transform 0.15s',
+            }}
+            onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
+            onMouseLeave={e => e.currentTarget.style.transform = 'none'}
+          >
+            👨‍⚕️ Registrarme como médico
+          </button>
+
+          <div style={{
+            marginTop: 12, textAlign: 'center',
+            fontSize: 11, color: 'rgba(255,255,255,0.45)',
+          }}>
+            Verificamos tu CMP o CPsP · Aprobación en 1-2 días hábiles
+          </div>
         </div>
       </section>
 
@@ -557,279 +695,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ══════════ CÓMO FUNCIONA ══════════ */}
-      <section style={{
-        padding: '52px 20px 56px',
-        background: `linear-gradient(160deg, ${C.green900}, ${C.green700})`,
-      }}>
-        <SectionTitle
-          eyebrow="CÓMO FUNCIONA"
-          title="Consulta médica en 3 pasos"
-          subtitle="Sin esperas, sin desplazamientos. Tu salud en minutos."
-          light
-        />
-        <div style={{
-          display: 'flex', flexDirection: 'column', gap: 16,
-          maxWidth: 480, margin: '0 auto',
-        }}>
-          {PASOS.map((p, i) => (
-            <div key={i} style={{
-              display: 'flex', gap: 16, alignItems: 'flex-start',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(255,255,255,0.15)',
-              borderRadius: 16, padding: '18px 18px',
-            }}>
-              <div style={{
-                width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-                background: C.green500,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 20,
-              }}>
-                {p.icon}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{
-                  fontSize: 10, fontWeight: 700, color: C.green300 ?? C.green200,
-                  letterSpacing: 0.8, marginBottom: 4,
-                }}>
-                  PASO {p.num}
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: C.white, marginBottom: 4 }}>
-                  {p.title}
-                </div>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
-                  {p.desc}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ══════════ CONFIANZA ══════════ */}
-      <section style={{ padding: '52px 20px 48px', background: C.white }}>
-        <SectionTitle
-          eyebrow="TU CONFIANZA IMPORTA"
-          title="Atención médica real, respaldada y segura"
-          subtitle="Médicos colegiados atendiendo a pacientes de todo el Perú."
-        />
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12,
-          maxWidth: 480, margin: '0 auto',
-        }}>
-          {GARANTIAS.map(g => (
-            <div key={g.titulo} style={{
-              background: C.green50, border: `1.5px solid ${C.green100}`,
-              borderRadius: 16, padding: '16px 14px',
-            }}>
-              <div style={{ fontSize: 24, marginBottom: 8 }}>{g.icono}</div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: C.gray900, marginBottom: 4 }}>{g.titulo}</div>
-              <div style={{ fontSize: 12, color: C.gray600, lineHeight: 1.45 }}>{g.texto}</div>
-            </div>
-          ))}
-        </div>
-
-        <MedicosConfianza onVer={() => navigate('/registro')} />
-
-        <div style={{
-          maxWidth: 480, margin: '24px auto 0', textAlign: 'center',
-          fontSize: 13, color: C.gray600, lineHeight: 1.6,
-        }}>
-          ¿Dudas antes de empezar? Escríbenos a{' '}
-          <a href="mailto:soporte@clinicavidasalud.com" style={{ color: C.green700, fontWeight: 700 }}>
-            soporte@clinicavidasalud.com
-          </a>
-        </div>
-      </section>
-
-      {/* ══════════ ¿ERES MÉDICO? ══════════ */}
-      <section style={{ padding: '52px 20px 48px', background: C.gray50 }}>
-        <div style={{
-          background: `linear-gradient(160deg, ${C.green900}, ${C.green700})`,
-          borderRadius: 24, padding: '36px 24px 32px',
-          maxWidth: 480, margin: '0 auto',
-          position: 'relative', overflow: 'hidden',
-        }}>
-          {/* Círculos decorativos */}
-          <div style={{
-            position: 'absolute', top: -50, right: -50,
-            width: 160, height: 160, borderRadius: '50%',
-            background: 'rgba(52,211,153,0.1)', pointerEvents: 'none',
-          }} />
-          <div style={{
-            position: 'absolute', bottom: -30, left: -30,
-            width: 100, height: 100, borderRadius: '50%',
-            background: 'rgba(52,211,153,0.07)', pointerEvents: 'none',
-          }} />
-
-          {/* Eyebrow */}
-          <div style={{
-            display: 'inline-block',
-            fontSize: 11, fontWeight: 700, letterSpacing: 1.2,
-            color: C.green200, background: 'rgba(52,211,153,0.15)',
-            border: '1px solid rgba(167,243,208,0.3)',
-            padding: '4px 12px', borderRadius: 20, marginBottom: 16,
-          }}>
-            PARA MÉDICOS
-          </div>
-
-          <h2 style={{
-            fontSize: 26, fontWeight: 900, color: C.white,
-            lineHeight: 1.2, marginBottom: 10, letterSpacing: -0.3,
-          }}>
-            Únete a nuestra<br />red de médicos
-          </h2>
-          <p style={{
-            fontSize: 13, color: 'rgba(255,255,255,0.7)',
-            lineHeight: 1.6, marginBottom: 26,
-          }}>
-            Amplía tu práctica con telemedicina. Atiende pacientes en todo el Perú desde donde estés.
-          </p>
-
-          {/* 3 beneficios */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
-            {[
-              {
-                icon: '🕒',
-                title: 'Horario flexible',
-                desc: 'Define cuándo y cuánto atender. Compatible con consultas presenciales.',
-              },
-              {
-                icon: '💰',
-                title: 'Pagos seguros',
-                desc: 'Honorarios directos en soles. Los pacientes pagan antes de la cita.',
-              },
-              {
-                icon: '✅',
-                title: 'Pacientes verificados',
-                desc: 'Cada paciente registra su DNI y confirma su identidad antes de consultar.',
-              },
-            ].map(b => (
-              <div key={b.title} style={{
-                display: 'flex', gap: 14, alignItems: 'flex-start',
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: 14, padding: '14px 16px',
-              }}>
-                <span style={{ fontSize: 22, flexShrink: 0 }}>{b.icon}</span>
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: C.white, marginBottom: 3 }}>
-                    {b.title}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
-                    {b.desc}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Botón */}
-          <button
-            onClick={() => navigate('/registro-medico')}
-            style={{
-              width: '100%', padding: '15px 24px',
-              background: C.white, border: 'none',
-              color: C.green800, borderRadius: 14,
-              fontSize: 15, fontWeight: 800,
-              cursor: 'pointer', fontFamily: 'inherit',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              transition: 'transform 0.15s',
-            }}
-            onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-            onMouseLeave={e => e.currentTarget.style.transform = 'none'}
-          >
-            👨‍⚕️ Registrarme como médico
-          </button>
-
-          <div style={{
-            marginTop: 12, textAlign: 'center',
-            fontSize: 11, color: 'rgba(255,255,255,0.45)',
-          }}>
-            Verificamos tu CMP o CPsP · Aprobación en 1-2 días hábiles
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════ ¿TIENES UNA BOTICA? ══════════ */}
-      <section style={{ padding: '48px 20px', background: C.white }}>
-        <div style={{
-          background: `linear-gradient(160deg, #064E3B, #065F46)`,
-          borderRadius: 24, padding: '32px 22px',
-          maxWidth: 480, margin: '0 auto',
-          position: 'relative', overflow: 'hidden',
-        }}>
-          <div style={{
-            position: 'absolute', top: -40, right: -40, width: 140, height: 140,
-            borderRadius: '50%', background: 'rgba(52,211,153,0.08)', pointerEvents: 'none',
-          }} />
-
-          <div style={{
-            display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: 1.2,
-            color: C.green200, background: 'rgba(52,211,153,0.15)',
-            border: '1px solid rgba(167,243,208,0.3)',
-            padding: '4px 12px', borderRadius: 20, marginBottom: 16,
-          }}>
-            PARA BOTICAS Y FARMACIAS
-          </div>
-
-          <h2 style={{
-            fontSize: 24, fontWeight: 900, color: C.white,
-            lineHeight: 1.2, marginBottom: 10, letterSpacing: -0.3,
-          }}>
-            💊 ¿Tienes una botica?
-          </h2>
-          <p style={{
-            fontSize: 13, color: 'rgba(255,255,255,0.72)',
-            lineHeight: 1.6, marginBottom: 22,
-          }}>
-            Únete a la red de boticas aliadas de VIDASALUD y recibe pacientes con recetas electrónicas válidas.
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 24 }}>
-            {[
-              { icon: '📄', title: 'Recetas electrónicas', desc: 'Los pacientes llegan con receta válida bajo Ley 30421 lista para dispensar.' },
-              { icon: '📍', title: 'Aparece en el mapa', desc: 'Saldrás listada en nuestra app para que los pacientes te encuentren.' },
-              { icon: '💰', title: 'Aumenta tus ventas', desc: 'Red de más de 5,000 pacientes activos en todo el Perú.' },
-            ].map(b => (
-              <div key={b.title} style={{
-                display: 'flex', gap: 12, alignItems: 'flex-start',
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                borderRadius: 12, padding: '12px 14px',
-              }}>
-                <span style={{ fontSize: 20, flexShrink: 0 }}>{b.icon}</span>
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: C.white, marginBottom: 2 }}>
-                    {b.title}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
-                    {b.desc}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <button
-            onClick={() => navigate('/registro-farmacia')}
-            style={{
-              width: '100%', padding: '15px 24px', border: 'none',
-              background: C.white, color: C.green800, borderRadius: 14,
-              fontSize: 15, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            }}
-          >
-            💊 Registrar mi botica
-          </button>
-          <div style={{ marginTop: 10, textAlign: 'center', fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>
-            Aprobación en 1-2 días hábiles · DIGEMID requerido
-          </div>
-        </div>
-      </section>
-
       {/* ══════════ NUESTROS PLANES ══════════ */}
       <section style={{ padding: '52px 20px 48px', background: C.gray50 }}>
         <SectionTitle
@@ -961,6 +826,14 @@ export default function Landing() {
         </button>
         <div style={{ marginTop: 14, fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
           Sin tarjeta requerida · Consultas desde S/. 30
+        </div>
+      </section>
+
+      {/* ══════════ ENLACES ══════════ */}
+      <section style={{ padding: '24px 20px', background: C.gray50, textAlign: 'center' }}>
+        <div style={{ fontSize: 13, color: C.gray600, lineHeight: 1.8 }}>
+          ¿Tienes una botica o farmacia?{' '}
+          <Link to="/registro-farmacia" style={{ color: C.green700, fontWeight: 700 }}>Conoce el programa</Link>
         </div>
       </section>
 
